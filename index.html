@@ -37,6 +37,12 @@
   .save { background:var(--acc); }
   small { color:var(--mut); }
   .hidden { display:none; }
+  .sw { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; color:var(--tx); font-size:1rem; }
+  .sw input { appearance:none; -webkit-appearance:none; width:51px; height:31px; padding:0; flex:none; border-radius:16px;
+              background:#9ca3af88; position:relative; border:none; transition:background .2s; }
+  .sw input::after { content:""; position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%;
+                     background:#fff; transition:left .2s; box-shadow:0 1px 3px #0004; }
+  .sw input:checked { background:#16a34a; } .sw input:checked::after { left:22px; }
   .empty a { color:var(--acc); }
 </style>
 </head>
@@ -54,7 +60,7 @@
     Nessuna zona configurata. <a href="#config">Apri la configurazione</a> e dai un nome alle zone che usi.
   </div>
 
-  <div class="card"><label>Messaggio</label><div class="preview" id="preview">CUST:</div></div>
+  <div class="card" id="previewCard"><label>Messaggio</label><div class="preview" id="preview">CUST:</div></div>
 
   <a id="send" class="send on-btn dis" href="#">Attiva impianto</a>
   <div class="msg" id="msg"></div>
@@ -73,6 +79,10 @@
     <label>Nomi delle zone <small>(lascia vuote quelle che non usi)</small></label>
     <div id="names"></div>
   </div>
+  <div class="card">
+    <label class="sw"><span>Mostra il messaggio da inviare nella pagina principale</span>
+      <input type="checkbox" id="showPrev"></label>
+  </div>
   <button class="send save" id="save">Salva e torna</button>
   <p><small>I dati restano salvati solo su questo telefono.</small></p>
 </section>
@@ -81,7 +91,8 @@
   const ON = "CUST:", STATO = "SYS?", OFF = "SYS OFF";
   const $ = id => document.getElementById(id);
   const load = () => ({ numero: localStorage.getItem('numero') || '',
-                        nomi: JSON.parse(localStorage.getItem('nomi') || '{}') });
+                        nomi: JSON.parse(localStorage.getItem('nomi') || '{}'),
+                        mostra: localStorage.getItem('mostraMsg') !== '0' });
   const telOf = n => n.replace(/[^\d+]/g, '');
   const smsLink = (tel, txt) => 'sms:' + tel + '?&body=' + encodeURIComponent(txt); // ok su iPhone e Android
   let sel = new Set();
@@ -95,6 +106,7 @@
   function showConfig() {
     const c = load();
     $('num').value = c.numero;
+    $('showPrev').checked = c.mostra;
     $('names').querySelectorAll('input').forEach(inp => inp.value = c.nomi[inp.dataset.z] || '');
   }
   $('save').onclick = () => {
@@ -102,6 +114,7 @@
     $('names').querySelectorAll('input').forEach(inp => { const v = inp.value.trim(); if (v) nomi[inp.dataset.z] = v; });
     localStorage.setItem('numero', $('num').value.trim());
     localStorage.setItem('nomi', JSON.stringify(nomi));
+    localStorage.setItem('mostraMsg', $('showPrev').checked ? '1' : '0');
     location.hash = '';
   };
 
@@ -121,6 +134,7 @@
     });
     $('zoneCard').classList.toggle('hidden', zone.length === 0);
     $('noZone').classList.toggle('hidden', zone.length > 0);
+    $('previewCard').classList.toggle('hidden', !c.mostra);
     update();
   }
   function update() {

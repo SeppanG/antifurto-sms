@@ -1,4 +1,4 @@
-# App SMS Antifurto BTicino – versione 0.3
+# App SMS Antifurto BTicino – versione 0.4
 
 ## Cosa fa
 Scegli le zone (1-8), l'app compone il messaggio `CUST:` + zone in ordine crescente
@@ -7,7 +7,8 @@ Tu premi solo "Invia". iOS non permette l'invio automatico senza conferma.
 
 Pulsanti: verde "Attiva" (`CUST:<zone>`), blu "Verifica stato" (`SYS ?`), rosso "Disattiva" (`SYS OFF`).
 Configurazione (pagina separata, icona ⚙️, si apre da sola al primo avvio): numero della centrale
-e nomi delle zone. Nella pagina principale compaiono solo le zone con un nome, già attive:
+e nomi delle zone, più un interruttore per mostrare o nascondere
+il messaggio da inviare nella pagina principale. Nella pagina principale compaiono solo le zone con un nome, già attive:
 tocchi quelle da escludere prima di inviare.
 
 ## Regole confermate
